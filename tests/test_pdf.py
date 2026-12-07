@@ -936,6 +936,16 @@ def test_pdf_forms(html, fields):
 
 
 @assert_no_logs
+def test_dotted_border_pdf_size():
+    # Regression test for #3037: a dotted border must not bloat the PDF.
+    # 200 dotted rules used to produce a 1,672,782-byte PDF; the same
+    # document with dashed rules is 35,186 bytes.
+    rule = '<hr style="border: 0; border-bottom: 2px dotted gray"/>'
+    pdf = FakeHTML(string=f'<html><body>{rule * 200}</body></html>').write_pdf()
+    assert len(pdf) < 100000
+
+
+@assert_no_logs
 def test_pdf_ua_2_namespace_type():
     # Regression test for #2786.
     pdf = FakeHTML(string='<html lang="en"><body>abc').write_pdf(

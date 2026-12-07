@@ -111,6 +111,21 @@ def draw_border(stream, box):
             draw_dotted_dashed_border(stream, box, styles[0], widths[0], colors[0])
         return
 
+    # Dotted/dashed fast path, single side: a lone dotted or dashed side
+    # (the common <hr> case) strokes the same way as the uniform border.
+    # The other sides have zero width, so there are no corners to join.
+    if no_radii:
+        visible = [
+            (index, styles[index], widths[index], colors[index])
+            for index in range(4) if widths[index]]
+        if len(visible) == 1:
+            index, style, width, color = visible[0]
+            if style in ('dotted', 'dashed'):
+                with stream.artifact(), stream.stacked():
+                    draw_dotted_dashed_border(
+                        stream, box, style, width, color, only_sides={index})
+                return
+
     # We're not smart enough to find a good way to draw the borders, we must
     # draw them side by side. Order is not specified, but this one seems to be
     # close to what other browsers do.
@@ -612,7 +627,7 @@ def draw_rect_border(stream, box, widths, style, color):
     stream.fill(even_odd=True)
 
 
-def draw_dotted_dashed_border(stream, box, style, width, color):
+def draw_dotted_dashed_border(stream, box, style, width, color, only_sides=None):
     """Fast path: uniform dotted or dashed border with no rounded corners.
 
     Dotted uses a round line cap with a zero-length dash, so each "on"
@@ -650,7 +665,9 @@ def draw_dotted_dashed_border(stream, box, style, width, color):
         (bbx + inset, bby + bbh - half, bbx + bbw - inset, bby + bbh - half, bbw),
         (bbx + half, bby + inset, bbx + half, bby + bbh - inset, bbh),
     )
-    for x1, y1, x2, y2, outer_length in sides:
+    for index, (x1, y1, x2, y2, outer_length) in enumerate(sides):
+        if only_sides is not None and index not in only_sides:
+            continue
         stream.set_dash(dash(outer_length), 0)
         stream.move_to(x1, y1)
         stream.line_to(x2, y2)
