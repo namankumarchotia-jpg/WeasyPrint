@@ -23,6 +23,34 @@ def test_grid_empty():
 
 
 @assert_no_logs
+def test_grid_justify_content_column_gap():
+    # Regression test for #3045: the free space used by justify-content
+    # must subtract the column gaps, like the row axis already does for
+    # align-content and row-gap.
+    page, = render_pages('''
+      <style>
+        @page { size: 300px 120px; margin: 0 }
+        body { margin: 0 }
+        .grid {
+          display: grid;
+          width: 240px;
+          grid-template-columns: 100px 100px;
+          column-gap: 20px;
+          justify-content: center;
+        }
+        .grid > div { height: 30px }
+      </style>
+      <div class="grid"><div>A</div><div>B</div></div>
+    ''')
+    html, = page.children
+    body, = html.children
+    div_grid, = body.children
+    div_a, div_b = div_grid.children
+    assert div_a.position_x == 10
+    assert div_b.position_x == 130
+
+
+@assert_no_logs
 def test_grid_single_item():
     page, = render_pages('''
       <article style="display: grid">
