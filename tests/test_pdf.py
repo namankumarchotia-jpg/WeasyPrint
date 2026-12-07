@@ -920,6 +920,11 @@ def test_pdf_tags_table_headers():
      '<option value="b" selected>B</option>'
      '<option value="c" selected>C</option>'
      '</select>', ['/Ch', '/Opt', '[(b) (c)]']),
+    # Regression test for #3043: options inside an optgroup must be listed.
+    ('<select><optgroup label="Group">'
+     '<option value="a">A</option>'
+     '<option value="b" selected>B</option>'
+     '</optgroup></select>', ['/Ch', '/Opt', '/V (b)']),
     ('<form><input name=name>', ['/TU (name)']),
     ('<form><input name=name id=input>', ['/TU (name)']),
     ('<form><input name=name placeholder=placeholder>', ['/TU (placeholder)']),
