@@ -40,6 +40,43 @@ def test_markers(assert_pixels):
 
 
 @assert_no_logs
+def test_markers_polyline_auto_orient(assert_pixels):
+    # Regression test for #3046: an auto-oriented marker on a polyline
+    # must point along the path, like it does on a line. The marker is a
+    # 4x2 rectangle, so its footprint tells the rotation apart: pointing
+    # right it covers x 10..14, y 4..6; pointing down (the bug) it would
+    # cover x 9..11, y 5..9 instead.
+    assert_pixels('''
+        ________________
+        ________________
+        ________________
+        ________________
+        __________RRRR__
+        __________RRRR__
+        ________________
+        ________________
+        ________________
+        ________________
+    ''', '''
+      <style>
+        @page { size: 16px 10px }
+        svg { display: block }
+      </style>
+      <svg width="16px" height="10px" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="rectangle" markerWidth="4" markerHeight="2"
+                  refX="0" refY="1" orient="auto"
+                  markerUnits="userSpaceOnUse">
+            <rect width="4" height="2" fill="red" />
+          </marker>
+        </defs>
+        <polyline points="2,5 10,5" fill="none" stroke="red"
+                  stroke-width="0" marker-end="url(#rectangle)" />
+      </svg>
+    ''')
+
+
+@assert_no_logs
 def test_markers_context_paint(assert_pixels):
     assert_pixels('''
         ___________
