@@ -920,6 +920,11 @@ def test_pdf_tags_table_headers():
      '<option value="b" selected>B</option>'
      '<option value="c" selected>C</option>'
      '</select>', ['/Ch', '/Opt', '[(b) (c)]']),
+    # Regression test for #3031: a button outside of a form must not crash.
+    ('<button>Go</button>', []),
+    # Regression test for #3031: a submit button of a POST form must be kept.
+    ('<form method="post" action="/send"><input name="q">'
+     '<input type="submit" value="Go"></form>', ['/Btn', '/SubmitForm']),
     ('<form><input name=name>', ['/TU (name)']),
     ('<form><input name=name id=input>', ['/TU (name)']),
     ('<form><input name=name placeholder=placeholder>', ['/TU (placeholder)']),
